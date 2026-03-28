@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mfg_bom_form" model="ir.ui.view">
+        <field name="name">mrp.bom.form.custom</field>
+        <field name="model">mrp.bom</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_approve" string="Approve" type="object"
+                        class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_obsolete" string="Set Obsolete" type="object"
+                        invisible="state != 'approved'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                        invisible="state not in ('approved','obsolete')"/>
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,approved,obsolete"/>
+                </header>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="revision"/>
+                <field name="waste_percentage"/>
+                <field name="cost_per_unit" readonly="1"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Approval Info">
+                    <group>
+                        <field name="approved_by" readonly="1"/>
+                        <field name="approval_date" readonly="1"/>
+                    </group>
+                    <field name="notes" placeholder="Technical notes, special instructions..."/>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='bom_line_ids']/list/field[@name='product_id']" position="after">
+                <field name="is_critical" optional="show"/>
+                <field name="substitution_product_id" optional="hide"/>
+                <field name="line_notes" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_mrp_bom_custom" model="ir.actions.act_window">
+    <field name="name">Custom BOM</field>
+    <field name="res_model">mrp.bom</field>
+    <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_mrp_bom_custom_root"
+          name="Custom BOM"
+          parent="mrp.menu_mrp_root"
+          sequence="50"/>
+
+<menuitem id="menu_mrp_bom_custom"
+          name="Manage BOM"
+          parent="menu_mrp_bom_custom_root"
+          action="action_mrp_bom_custom"
+          sequence="10"/>
+</odoo>

@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Production Order Form View -->
+    <record id="view_mfg_production_form" model="ir.ui.view">
+        <field name="name">mrp.production.form.custom</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="action_start_production" string="Start Production"
+                        type="object" class="btn-primary"
+                        invisible="state not in ('confirmed',)"/>
+                    <button name="action_end_production" string="End Production"
+                        type="object" class="btn-secondary"
+                        invisible="state != 'progress'"/>
+                </header>
+            </xpath>
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="custom_ref" readonly="1"/>
+                <field name="priority_level"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Planning" name="planning">
+                    <group>
+                        <group string="Schedule">
+                            <field name="scheduled_start"/>
+                            <field name="scheduled_end"/>
+                            <field name="actual_start"/>
+                            <field name="actual_end"/>
+                        </group>
+                        <group string="Costs">
+                            <field name="estimated_cost"/>
+                            <field name="actual_cost"/>
+                            <field name="efficiency_rate" widget="percentage"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Responsibility">
+                            <field name="supervisor_id"/>
+                            <field name="department_id"/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Quality Checks" name="quality">
+                    <field name="quality_check_ids" mode="list">
+                        <list>
+                            <field name="name"/>
+                            <field name="check_type"/>
+                            <field name="check_date"/>
+                            <field name="inspector_id"/>
+                            <field name="qty_checked"/>
+                            <field name="qty_passed"/>
+                            <field name="state" decoration-success="state=='pass'"
+                                decoration-danger="state=='fail'"
+                                decoration-warning="state=='rework'"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Notes" name="notes">
+                    <field name="production_notes" placeholder="Add production notes here..."/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Production Order List View -->
+    <record id="view_mfg_production_list" model="ir.ui.view">
+        <field name="name">mrp.production.list.custom</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="before">
+                <field name="custom_ref"/>
+                <field name="priority_level"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Smart button for quality checks -->
+    <record id="view_mfg_production_buttons" model="ir.ui.view">
+        <field name="name">mrp.production.buttons.quality</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_quality_checks" type="object"
+                    class="oe_stat_button" icon="fa-check-circle">
+                    <field name="quality_check_count" widget="statinfo" string="Quality Checks"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Quality Check Form View -->
+    <record id="view_mfg_quality_check_form" model="ir.ui.view">
+        <field name="name">mfg.quality.check.form</field>
+        <field name="model">mfg.quality.check</field>
+        <field name="arch" type="xml">
+            <form string="Quality Check">
+                <header>
+                    <button name="action_pass" string="Mark as Passed" type="object"
+                        class="btn-success" invisible="state != 'pending'"/>
+                    <button name="action_fail" string="Mark as Failed" type="object"
+                        class="btn-danger" invisible="state != 'pending'"/>
+                    <button name="action_rework" string="Rework Required" type="object"
+                        class="btn-warning" invisible="state != 'pending'"/>
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="pending,pass,fail,rework"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="production_id"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="check_type"/>
+                        </group>
+                        <group>
+                            <field name="inspector_id"/>
+                            <field name="check_date"/>
+                            <field name="qty_checked"/>
+                            <field name="qty_passed"/>
+                            <field name="qty_failed" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Parameters">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="parameter"/>
+                                    <field name="specification"/>
+                                    <field name="actual_value"/>
+                                    <field name="result"
+                                        decoration-success="result=='pass'"
+                                        decoration-danger="result=='fail'"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Observations">
+                            <field name="notes" placeholder="Inspection observations..."/>
+                            <field name="corrective_action" placeholder="Corrective action if failed..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Quality Check List View -->
+    <record id="view_mfg_quality_check_list" model="ir.ui.view">
+        <field name="name">mfg.quality.check.list</field>
+        <field name="model">mfg.quality.check</field>
+        <field name="arch" type="xml">
+            <list string="Quality Checks" decoration-success="state=='pass'"
+                decoration-danger="state=='fail'" decoration-warning="state=='rework'">
+                <field name="name"/>
+                <field name="production_id"/>
+                <field name="product_id"/>
+                <field name="check_type"/>
+                <field name="check_date"/>
+                <field name="inspector_id"/>
+                <field name="qty_checked"/>
+                <field name="qty_passed"/>
+                <field name="state" widget="badge"
+                    decoration-success="state=='pass'"
+                    decoration-danger="state=='fail'"
+                    decoration-warning="state=='rework'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Quality Check Action -->
+    <record id="action_mfg_quality_check" model="ir.actions.act_window">
+        <field name="name">Quality Checks</field>
+        <field name="res_model">mfg.quality.check</field>
+        <field name="view_mode">list,form</field>
+    </record>
+     <menuitem id="menu_mfg_quality_root"
+        name="Quality Control"
+        parent="mrp.menu_mrp_root"
+        sequence="20"/>
+
+    <menuitem id="menu_mfg_quality_checks"
+        name="Quality Checks"
+        parent="menu_mfg_quality_root"
+        action="action_mfg_quality_check"
+        sequence="10"/>
+</odoo>
