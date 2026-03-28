@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- SEQUENCE FOR QUALITY CHECK -->
+    <record id="seq_mfg_quality_check" model="ir.sequence">
+        <field name="name">Quality Check</field>
+        <field name="code">mfg.quality.check</field>
+        <field name="prefix">QC/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_mfg_quality_check_form" model="ir.ui.view">
+        <field name="name">mfg.quality.check.form</field>
+        <field name="model">mfg.quality.check</field>
+        <field name="arch" type="xml">
+            <form string="Quality Check">
+                <sheet>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="production_id"/>
+                        <field name="product_id"/>
+                        <field name="inspector_id"/>
+                        <field name="check_date"/>
+                        <field name="state" widget="statusbar" statusbar_visible="pending,pass,fail,rework"/>
+                        <field name="check_type"/>
+                        <field name="qty_checked"/>
+                        <field name="qty_passed"/>
+                        <field name="qty_failed"/>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <field name="notes"/>
+                            <field name="corrective_action"/>
+                        </page>
+                        <page string="Check Parameters">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="parameter"/>
+                                    <field name="specification"/>
+                                    <field name="actual_value"/>
+                                    <field name="result"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button name="action_pass" string="Pass" type="object" class="btn-success"
+                        />
+                    <button name="action_fail" string="Fail" type="object" class="btn-danger"
+                        />
+                    <button name="action_rework" string="Rework" type="object" class="btn-warning"
+                        />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- LIST VIEW -->
+    <record id="view_mfg_quality_check_list" model="ir.ui.view">
+        <field name="name">mfg.quality.check.list</field>
+        <field name="model">mfg.quality.check</field>
+        <field name="arch" type="xml">
+            <list string="Quality Checks">
+                <field name="name"/>
+                <field name="production_id"/>
+                <field name="product_id"/>
+                <field name="inspector_id"/>
+                <field name="check_date"/>
+                <field name="state"/>
+                <field name="check_type"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW -->
+<!-- SEARCH VIEW -->
+    <record id="action_mfg_quality_check" model="ir.actions.act_window">
+        <field name="name">Quality Checks</field>
+        <field name="res_model">mfg.quality.check</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_mfg_quality_check_list"/>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_mfg_quality_check_root" name="Quality Checks" parent="mrp.menu_mrp_root" sequence="100"/>
+    <menuitem id="menu_mfg_quality_check_manage" name="Manage Checks" parent="menu_mfg_quality_check_root" action="action_mfg_quality_check" sequence="10"/>
+</odoo>

@@ -27,6 +27,8 @@ Long description of module's purpose
         'views/templates.xml',
         'views/production_order.xml',
         'views/BOM.xml',
+        'views/work_center.xml',
+        'views/quality.xml',
     ],
     # only loaded in demonstration mode
     'demo': [
